@@ -83,4 +83,14 @@ BEGIN
 END;
 $$;
 CALL AGENT_OBS.PUBLIC.SP_GRANT_INGEST_VISIBILITY();
+
+-- Keep visibility current: agents, semantic views and search services created in new
+-- schemas after install are invisible to the pipeline until these grants run again.
+-- Runs as the admin role (it owns this task), because only it can grant on other databases.
+CREATE OR REPLACE TASK AGENT_OBS.PUBLIC.T_AGENT_OBS_VISIBILITY
+  SCHEDULE = 'USING CRON 45 */6 * * * UTC'
+  USER_TASK_MANAGED_INITIAL_WAREHOUSE_SIZE = 'XSMALL'
+  COMMENT = 'AGENT_OBS: grant the ingest role visibility on agents and assets in new schemas'
+AS CALL AGENT_OBS.PUBLIC.SP_GRANT_INGEST_VISIBILITY();
+ALTER TASK AGENT_OBS.PUBLIC.T_AGENT_OBS_VISIBILITY RESUME;
 DROP PROCEDURE IF EXISTS AGENT_OBS.PUBLIC.SP_GRANT_AGENT_MONITOR();

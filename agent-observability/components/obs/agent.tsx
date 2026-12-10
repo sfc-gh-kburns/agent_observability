@@ -1,7 +1,7 @@
 'use client';
 
 import { CHART_COLORS, CHART_THEME, ChartTooltip, formatTick } from '@/components/chart-utils';
-import { DataCard, Delta, Flag, Hidden, TimeRange } from '@/components/obs/common';
+import { DataCard, Delta, fqnLabel, Flag, Hidden, TimeRange } from '@/components/obs/common';
 import { TurnTable } from '@/components/obs/turns';
 import { EmptyState } from '@/components/empty-state';
 import { PageHeader } from '@/components/page-header';
@@ -30,12 +30,18 @@ export function AgentView() {
     <Shell>
       <PageHeader
         eyebrow="Agent"
-        title={a ? String(a.DISPLAY_NAME) : fqn}
-        description={a?.COMMENT ? String(a.COMMENT) : fqn}
+        title={a ? String(a.DISPLAY_NAME) : fqnLabel(fqn)}
+        description={a?.COMMENT ? String(a.COMMENT) : fqnLabel(fqn)}
         actions={<TimeRange />}
       />
       {cfg.error && <EmptyState variant="error" title="Could not load agent" description={cfg.error.message} />}
       {a && <ConfigBadges a={a} />}
+      {!a && !cfg.isPending && !cfg.error && (
+        <p className="rounded-lg border bg-card px-4 py-3 text-sm text-muted-foreground">
+          This agent&apos;s configuration isn&apos;t visible to the pipeline yet, so model, tools and owner are missing.
+          Usage and traces below are complete. The visibility task grants access to new schemas every 6 hours.
+        </p>
+      )}
 
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         {kpis.isPending ? (
@@ -78,7 +84,7 @@ function ConfigBadges({ a }: { a: Row }) {
   const b = (on: unknown, label: string) => (bool(on) ? <Badge variant="secondary">{label}</Badge> : null);
   return (
     <div className="flex flex-wrap items-center gap-1.5 text-xs">
-      <Badge variant="outline" className="font-mono">{String(a.AGENT_FQN)}</Badge>
+      <Badge variant="outline" className="font-mono">{fqnLabel(a.AGENT_FQN)}</Badge>
       <Badge>model: {String(a.ORCHESTRATION_MODEL ?? 'default')}</Badge>
       <Badge variant="outline">
         budget: {a.BUDGET_SECONDS ? `${a.BUDGET_SECONDS}s / ${formatNumber(a.BUDGET_TOKENS)} tok` : 'unbounded'}

@@ -655,6 +655,12 @@ export const QUERIES: Record<string, QueryDef> = {
   }),
 
   // ---------------- Config / assets / admin ----------------
+  // Agent dropdowns: every agent with a config snapshot or any activity.
+  agent_options: () => ({
+    sql: `SELECT AGENT_FQN, DISPLAY_NAME FROM ${M}.V_AGENT_LEADERBOARD_30D
+          WHERE AGENT_FQN NOT LIKE '(%' ORDER BY LOWER(DISPLAY_NAME)`,
+    binds: [],
+  }),
   config_catalog: () => ({
     sql: `SELECT AGENT_FQN, DATABASE_NAME, SCHEMA_NAME, AGENT_NAME, DISPLAY_NAME, OWNER, COMMENT, CREATED_ON,
                  DEFAULT_VERSION_NAME, VERSION_COUNT, ORCHESTRATION_MODEL, BUDGET_SECONDS, BUDGET_TOKENS,

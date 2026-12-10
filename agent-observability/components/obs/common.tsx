@@ -80,10 +80,13 @@ export function TimeRange() {
   );
 }
 
-/** Agent filter populated from the config catalog. */
+/** Plain DB.SCHEMA.NAME for an agent FQN stored with identifier quotes. */
+export const fqnLabel = (v: unknown) => String(v ?? '').replace(/"/g, '');
+
+/** Agent filter: every agent with a config snapshot or any activity. */
 export function AgentFilter() {
   const { agent, set } = useFilters();
-  const q = useQ('config_catalog');
+  const q = useQ('agent_options');
   return (
     <select
       aria-label="Agent"
@@ -94,7 +97,7 @@ export function AgentFilter() {
       <option value="">All agents</option>
       {(q.data ?? []).map((r) => (
         <option key={String(r.AGENT_FQN)} value={String(r.AGENT_FQN)}>
-          {String(r.DISPLAY_NAME)}
+          {fqnLabel(r.DISPLAY_NAME ?? r.AGENT_FQN)}
         </option>
       ))}
     </select>
